@@ -1,0 +1,829 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAPER PRO</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:15px;
+  font-family:Arial,sans-serif;
+  background:#f1f5f9;
+  color:#172033;
+}
+.app{max-width:850px;margin:auto}
+header{
+  background:#172554;
+  color:white;
+  text-align:center;
+  padding:20px;
+  border-radius:14px;
+  margin-bottom:15px;
+}
+header h1{margin:0;font-size:28px}
+header p{margin:7px 0 0;color:#dbeafe}
+.card{
+  background:white;
+  padding:16px;
+  border-radius:12px;
+  margin-bottom:15px;
+  box-shadow:0 2px 8px #00000012;
+}
+h2{font-size:19px;margin:0 0 13px;color:#1e3a8a}
+label{
+  display:block;
+  font-weight:bold;
+  font-size:14px;
+  margin:12px 0 5px;
+}
+input,select,textarea{
+  width:100%;
+  padding:11px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  font-size:15px;
+  background:white;
+}
+textarea{min-height:75px;resize:vertical}
+button{
+  border:0;
+  border-radius:8px;
+  padding:11px 15px;
+  margin:5px 4px 5px 0;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+  background:#1d4ed8;
+  color:white;
+}
+button.secondary{background:#475569}
+button.green{background:#047857}
+button.red{background:#b91c1c}
+button.orange{background:#c2410c}
+button:active{opacity:.8}
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.question-item{
+  border:1px solid #cbd5e1;
+  padding:12px;
+  border-radius:9px;
+  margin:10px 0;
+  background:#f8fafc;
+}
+.question-item p{margin:6px 0}
+.small{font-size:12px;color:#64748b}
+#optionsBox{
+  margin-top:12px;
+  padding:12px;
+  border-radius:9px;
+  background:#eff6ff;
+}
+#paper{
+  display:none;
+  max-width:850px;
+  margin:20px auto;
+  padding:28px;
+  background:white;
+  border:1px solid #cbd5e1;
+  color:#111827;
+}
+#paper.school-theme{border-top:8px solid #1e3a8a}
+#paper.tuition-theme{border-top:8px solid #047857}
+#paper.school-theme #pSchool{color:#1e3a8a}
+#paper.tuition-theme #pSchool,
+#paper.tuition-theme #pExam{color:#047857}
+#pLogo{
+  display:none;
+  width:85px;
+  height:85px;
+  object-fit:contain;
+  margin:0 auto 8px;
+}
+.paper-heading{text-align:center}
+.paper-heading h2{font-size:24px;margin:5px}
+.paper-heading h3{font-size:19px;margin:7px}
+.paper-info{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:18px 0 12px;
+  font-size:14px;
+}
+.paper-question{
+  margin:15px 0;
+  page-break-inside:avoid;
+  break-inside:avoid;
+}
+.paper-question img{
+  max-width:100%;
+  max-height:250px;
+  display:block;
+  margin:10px 0;
+}
+.paper-options{
+  margin:8px 0 8px 22px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:5px;
+}
+.answer-space{margin-top:12px;line-height:2}
+.paper-footer{
+  margin-top:25px;
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+}
+@media(max-width:600px){
+  body{padding:8px}
+  .row{grid-template-columns:1fr}
+  #paper{padding:15px}
+  .paper-options{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:A4;margin:15mm}
+  body{padding:0;background:white}
+  body *{visibility:hidden}
+  #paper,#paper *{visibility:visible}
+  #paper{
+    display:block!important;
+    position:absolute;
+    left:0;
+    top:0;
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:0;
+    border:0!important;
+    box-shadow:none;
+  }
+  .no-print{display:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <header>
+    <h1>📄 PAPER PRO</h1>
+    <p>Professional Question Paper Maker</p>
+  </header>
+
+<div class="card">
+  <h2>🤖 AI Question Paper Generator</h2>
+
+  <label>Class</label>
+  <input id="aiClass" placeholder="e.g. Class 8">
+
+  <label>Subject</label>
+  <input id="aiSubject" placeholder="e.g. Science">
+
+  <label>Chapter / Topic</label>
+  <input id="aiChapter" placeholder="e.g. Microorganisms">
+
+  <div class="row">
+    <div>
+      <label>Total Marks</label>
+      <input id="aiMarks" type="number" value="20">
+    </div>
+    <div>
+      <label>Question Count</label>
+      <input id="aiCount" type="number" value="10">
+    </div>
+  </div>
+
+  <label>Difficulty</label>
+  <select id="aiDifficulty">
+    <option>Easy</option>
+    <option selected>Medium</option>
+    <option>Hard</option>
+  </select>
+
+  <button class="green" onclick="generateAI()">✨ Generate Questions</button>
+  <p id="aiStatus" class="small"></p>
+</div>
+
+  <div class="card">
+    <h2>1. Paper Mode & Branding</h2>
+
+    <label>Paper Mode</label>
+    <select id="mode" onchange="updateMode()">
+      <option value="School">School</option>
+      <option value="Tuition">Tuition / Coaching</option>
+    </select>
+
+    <label id="brandLabel">School Name</label>
+    <input id="schoolName" placeholder="Enter school name">
+
+    <label>School / Institute Logo</label>
+    <input type="file" id="logo" accept="image/*">
+
+    <div class="row">
+      <div>
+        <label>Exam Name</label>
+        <input id="examName" placeholder="e.g. Annual Examination">
+      </div>
+      <div>
+        <label>Class / Batch</label>
+        <input id="className" placeholder="e.g. Class 8 / Batch A">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Subject</label>
+        <input id="subject" placeholder="e.g. Science">
+      </div>
+      <div>
+        <label>Time</label>
+        <input id="duration" placeholder="e.g. 2 Hours">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Maximum Marks</label>
+        <input id="maxMarks" type="number" placeholder="e.g. 80">
+      </div>
+      <div>
+        <label>Date</label>
+        <input id="examDate" type="date">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Add Questions</h2>
+
+    <label>Question Type</label>
+    <select id="type" onchange="updateOptions()">
+      <option value="MCQ">Multiple Choice (MCQ)</option>
+      <option value="Fill">Fill in the Blanks</option>
+      <option value="TrueFalse">True / False</option>
+      <option value="Match">Match the Following</option>
+      <option value="Short">Short Answer</option>
+      <option value="Long">Long Answer</option>
+    </select>
+
+    <label>Question</label>
+    <textarea id="questionText" placeholder="Write your question here..."></textarea>
+
+    <div id="optionsBox"></div>
+
+    <label>Marks</label>
+    <input id="marks" type="number" min="1" value="1">
+
+    <label>Question Image / Diagram (Optional)</label>
+    <input type="file" id="questionImage" accept="image/*">
+
+    <p class="small">You can attach a picture or diagram to a question.</p>
+
+    <button class="green" onclick="addQuestion()" id="addButton">➕ Add Question</button>
+    <button class="secondary" onclick="clearEditor()">Clear Fields</button>
+  </div>
+
+  <div class="card">
+    <h2>3. Your Questions</h2>
+    <p id="questionCount">Total Questions: 0 | Total Marks: 0</p>
+    <div id="questionList">
+      <p class="small">Your added questions will appear here.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. Paper Actions</h2>
+
+    <button onclick="previewPaper()">👁 Preview Paper</button>
+    <button class="green" onclick="saveDraft()">💾 Save Draft</button>
+    <button class="secondary" onclick="loadDraft()">📂 Load Draft</button>
+    <button class="orange" onclick="printPaper()">🖨 Print / Save PDF</button>
+    <button class="red" onclick="clearAll()">Clear Entire Paper</button>
+  </div>
+</div>
+
+<!-- Paper preview is outside the app controls -->
+<div id="paper">
+  <div class="paper-heading">
+    <img id="pLogo" alt="Institute Logo">
+    <h2 id="pSchool"></h2>
+    <h3 id="pExam"></h3>
+  </div>
+
+  <div class="paper-info">
+    <span><b>Class/Batch:</b> <span id="pClass"></span></span>
+    <span><b>Subject:</b> <span id="pSubject"></span></span>
+    <span><b>Time:</b> <span id="pDuration"></span></span>
+    <span><b>Maximum Marks:</b> <span id="pMaxMarks"></span></span>
+    <span><b>Date:</b> <span id="pDate"></span></span>
+  </div>
+
+  <hr>
+  <div id="pQuestions"></div>
+
+  <div class="paper-footer">
+    <span>Teacher's Signature: ______________</span>
+    <span>Best of Luck!</span>
+  </div>
+</div>
+
+<script>
+let questions = [];
+let editingIndex = -1;
+let logoData = "";
+let editingImageData = "";
+
+function getValue(id){
+  return document.getElementById(id).value.trim();
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, function(ch){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[ch];
+  });
+}
+
+function updateMode(){
+  const mode = getValue("mode");
+  document.getElementById("brandLabel").textContent =
+    mode === "School" ? "School Name" : "Tuition / Coaching Institute Name";
+}
+
+function updateOptions(){
+  const type = getValue("type");
+  const box = document.getElementById("optionsBox");
+
+  if(type === "MCQ"){
+    box.innerHTML = `
+      <b>MCQ Options</b>
+      <label>Option A</label><input id="optA" placeholder="Option A">
+      <label>Option B</label><input id="optB" placeholder="Option B">
+      <label>Option C</label><input id="optC" placeholder="Option C">
+      <label>Option D</label><input id="optD" placeholder="Option D">
+    `;
+  }
+  else if(type === "TrueFalse"){
+    box.innerHTML = `
+      <b>True / False</b>
+      <p class="small">Students will choose True or False.</p>
+    `;
+  }
+  else if(type === "Match"){
+    box.innerHTML = `
+      <b>Matching Items</b>
+      <label>Write matching pairs (one pair per line)</label>
+      <textarea id="matchPairs" placeholder="Sun - Day&#10;Moon - Night"></textarea>
+    `;
+  }
+  else if(type === "Fill"){
+    box.innerHTML = `
+      <b>Fill in the Blanks</b>
+      <p class="small">Use ________ in the question wherever the blank should appear.</p>
+    `;
+  }
+  else{
+    box.innerHTML = `
+      <b>Answer Space</b>
+      <p class="small">An answer area will be added to the printed paper.</p>
+    `;
+  }
+}
+
+function readQuestionImage(){
+  return new Promise(function(resolve){
+    const file = document.getElementById("questionImage").files[0];
+
+    if(!file){
+      resolve(editingImageData);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(){
+      resolve(reader.result);
+    };
+    reader.onerror = function(){
+      alert("Image could not be loaded.");
+      resolve(editingImageData);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function addQuestion(){
+  const questionText = getValue("questionText");
+  const type = getValue("type");
+  const marks = Number(getValue("marks"));
+
+  if(!questionText){
+    alert("Please write the question first.");
+    return;
+  }
+
+  if(!Number.isFinite(marks) || marks <= 0){
+    alert("Please enter valid marks.");
+    return;
+  }
+
+  const question = {
+    type:type,
+    question:questionText,
+    marks:marks,
+    image:await readQuestionImage(),
+    options:[],
+    pairs:""
+  };
+
+  if(type === "MCQ"){
+    question.options = [
+      getValue("optA"),
+      getValue("optB"),
+      getValue("optC"),
+      getValue("optD")
+    ];
+
+    if(question.options.some(option => !option)){
+      alert("Please fill all four MCQ options.");
+      return;
+    }
+  }
+
+  if(type === "Match"){
+    question.pairs = getValue("matchPairs");
+
+    if(!question.pairs){
+      alert("Please enter the matching pairs.");
+      return;
+    }
+  }
+
+  if(editingIndex === -1){
+    questions.push(question);
+  }else{
+    questions[editingIndex] = question;
+    editingIndex = -1;
+  }
+
+  clearEditor();
+  showQuestions();
+}
+
+function clearEditor(){
+  document.getElementById("questionText").value = "";
+  document.getElementById("marks").value = "1";
+  document.getElementById("questionImage").value = "";
+  editingImageData = "";
+  editingIndex = -1;
+  document.getElementById("addButton").textContent = "➕ Add Question";
+  updateOptions();
+}
+
+function showQuestions(){
+  const list = document.getElementById("questionList");
+  const totalMarks = questions.reduce((sum,q) => sum + Number(q.marks),0);
+
+  document.getElementById("questionCount").textContent =
+    "Total Questions: " + questions.length + " | Total Marks: " + totalMarks;
+
+  if(questions.length === 0){
+    list.innerHTML = '<p class="small">Your added questions will appear here.</p>';
+    return;
+  }
+
+  list.innerHTML = questions.map(function(q,index){
+    return `
+      <div class="question-item">
+        <b>Q${index+1}. ${escapeHTML(q.question)}</b>
+        <p class="small">${escapeHTML(q.type)} | ${q.marks} Marks</p>
+        ${q.image ? '<p class="small">Image attached</p>' : ''}
+        ${q.type === "MCQ" ? '<p>' + q.options.map((o,i) => String.fromCharCode(65+i)+'. '+escapeHTML(o)).join('<br>') + '</p>' : ''}
+        ${q.type === "Match" ? '<p>' + escapeHTML(q.pairs).replace(/\n/g,"<br>") + '</p>' : ''}
+        <button class="secondary" onclick="editQuestion(${index})">✏ Edit</button>
+        <button class="secondary" onclick="moveQuestion(${index},-1)">⬆ Up</button>
+        <button class="secondary" onclick="moveQuestion(${index},1)">⬇ Down</button>
+        <button class="red" onclick="deleteQuestion(${index})">Delete</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function editQuestion(index){
+  const q = questions[index];
+  editingIndex = index;
+  editingImageData = q.image || "";
+
+  document.getElementById("type").value = q.type;
+  updateOptions();
+
+  document.getElementById("questionText").value = q.question;
+  document.getElementById("marks").value = q.marks;
+
+  if(q.type === "MCQ"){
+    document.getElementById("optA").value = q.options[0] || "";
+    document.getElementById("optB").value = q.options[1] || "";
+    document.getElementById("optC").value = q.options[2] || "";
+    document.getElementById("optD").value = q.options[3] || "";
+  }
+
+  if(q.type === "Match"){
+    document.getElementById("matchPairs").value = q.pairs || "";
+  }
+
+  document.getElementById("addButton").textContent = "Update Question";
+  document.getElementById("questionText").scrollIntoView({behavior:"smooth"});
+}
+
+function deleteQuestion(index){
+  if(confirm("Delete this question?")){
+    questions.splice(index,1);
+    showQuestions();
+  }
+}
+
+function moveQuestion(index,direction){
+  const newIndex = index + direction;
+
+  if(newIndex < 0 || newIndex >= questions.length) return;
+
+  const temp = questions[index];
+  questions[index] = questions[newIndex];
+  questions[newIndex] = temp;
+
+  showQuestions();
+}
+
+function makeQuestionHTML(q,index){
+  let extra = "";
+
+  if(q.type === "MCQ"){
+    extra = `
+      <div class="paper-options">
+        ${q.options.map((option,i) =>
+          `<div>${String.fromCharCode(65+i)}. ${escapeHTML(option)}</div>`
+        ).join("")}
+      </div>
+    `;
+  }
+  else if(q.type === "TrueFalse"){
+    extra = `<p>(a) True &nbsp;&nbsp;&nbsp; (b) False</p>`;
+  }
+  else if(q.type === "Match"){
+    extra = `
+      <p>${escapeHTML(q.pairs).replace(/\n/g,"<br>")}</p>
+      <p>Matching Answers: __________________________</p>
+    `;
+  }
+  else if(q.type === "Fill"){
+    extra = `<p>Answer: ______________________________</p>`;
+  }
+  else if(q.type === "Short"){
+    extra = `
+      <div class="answer-space">
+        Answer: ___________________________________________<br>
+        _________________________________________________
+      </div>
+    `;
+  }
+  else if(q.type === "Long"){
+    extra = `
+      <div class="answer-space">
+        Answer:<br>
+        __________________________________________________<br>
+        __________________________________________________<br>
+        __________________________________________________<br>
+        __________________________________________________
+      </div>
+    `;
+  }
+
+  const imageHTML = q.image
+    ? `<img src="${q.image}" alt="Question image">`
+    : "";
+
+  return `
+    <div class="paper-question">
+      <b>Q${index+1}. ${escapeHTML(q.question)}</b>
+      <span style="float:right">(${q.marks} Marks)</span>
+      ${imageHTML}
+      ${extra}
+    </div>
+  `;
+}
+
+function previewPaper(){
+  if(questions.length === 0){
+    alert("Please add at least one question.");
+    return;
+  }
+
+  const mode = getValue("mode");
+  const name = getValue("schoolName") || (mode === "School" ? "School Name" : "Institute Name");
+
+  const paper = document.getElementById("paper");
+  paper.classList.remove("school-theme","tuition-theme");
+  paper.classList.add(mode === "School" ? "school-theme" : "tuition-theme");
+
+  document.getElementById("pSchool").textContent = name;
+  document.getElementById("pExam").textContent = getValue("examName") || "Question Paper";
+  document.getElementById("pClass").textContent = getValue("className") || "-";
+  document.getElementById("pSubject").textContent = getValue("subject") || "-";
+  document.getElementById("pDuration").textContent = getValue("duration") || "-";
+
+  const totalMarks = questions.reduce((sum,q) => sum + Number(q.marks),0);
+  document.getElementById("pMaxMarks").textContent =
+    getValue("maxMarks") || totalMarks;
+
+  document.getElementById("pDate").textContent = getValue("examDate") || "-";
+
+  const logo = document.getElementById("pLogo");
+
+  if(logoData){
+    logo.src = logoData;
+    logo.style.display = "block";
+  }else{
+    logo.style.display = "none";
+  }
+
+  document.getElementById("pQuestions").innerHTML =
+    questions.map((q,index) => makeQuestionHTML(q,index)).join("");
+
+  paper.style.display = "block";
+  paper.scrollIntoView({behavior:"smooth"});
+}
+
+function printPaper(){
+  if(questions.length === 0){
+    alert("Please add questions before printing.");
+    return;
+  }
+
+  previewPaper();
+  window.print();
+}
+
+function saveDraft(){
+  const draft = {
+    mode:getValue("mode"),
+    schoolName:getValue("schoolName"),
+    examName:getValue("examName"),
+    className:getValue("className"),
+    subject:getValue("subject"),
+    duration:getValue("duration"),
+    maxMarks:getValue("maxMarks"),
+    examDate:getValue("examDate"),
+    logoData:logoData,
+    questions:questions
+  };
+
+  try{
+    localStorage.setItem("PAPER_PRO_DRAFT",JSON.stringify(draft));
+    alert("Draft saved in this browser!");
+  }catch(error){
+    alert("Draft could not be saved. The images may be too large.");
+  }
+}
+
+function loadDraft(){
+  try{
+    const saved = localStorage.getItem("PAPER_PRO_DRAFT");
+
+    if(!saved){
+      alert("No saved draft found.");
+      return;
+    }
+
+    const draft = JSON.parse(saved);
+
+    document.getElementById("mode").value = draft.mode || "School";
+    document.getElementById("schoolName").value = draft.schoolName || "";
+    document.getElementById("examName").value = draft.examName || "";
+    document.getElementById("className").value = draft.className || "";
+    document.getElementById("subject").value = draft.subject || "";
+    document.getElementById("duration").value = draft.duration || "";
+    document.getElementById("maxMarks").value = draft.maxMarks || "";
+    document.getElementById("examDate").value = draft.examDate || "";
+
+    logoData = draft.logoData || "";
+    questions = Array.isArray(draft.questions) ? draft.questions : [];
+
+    updateMode();
+    clearEditor();
+    showQuestions();
+
+    alert("Draft loaded successfully!");
+  }catch(error){
+    alert("Saved draft could not be loaded.");
+  }
+}
+
+function generateAI(){
+  const className = getValue("aiClass");
+  const subject = getValue("aiSubject");
+  const chapter = getValue("aiChapter");
+  const marks = Number(getValue("aiMarks"));
+  const count = Number(getValue("aiCount"));
+  const difficulty = getValue("aiDifficulty");
+  const status = document.getElementById("aiStatus");
+
+  if(!className || !subject || !chapter){
+    status.textContent = "Please fill Class, Subject and Chapter.";
+    return;
+  }
+
+  if(!Number.isInteger(marks) || marks < 1 ||
+     !Number.isInteger(count) || count < 1 || count > 50){
+    status.textContent = "Enter valid marks and question count (1–50).";
+    return;
+  }
+
+  status.textContent = "Preparing sample questions...";
+
+  const sampleQuestions = [
+    "Define " + chapter + ".",
+    "Write two important points about " + chapter + ".",
+    "Explain the importance of " + chapter + ".",
+    "Give one example related to " + chapter + ".",
+    "Write a short note on " + chapter + "."
+  ];
+
+  for(let i = 0; i < count; i++){
+    questions.push({
+      type: i % 2 === 0 ? "Short" : "Long",
+      question: sampleQuestions[i % sampleQuestions.length],
+      marks: Math.max(1, Math.floor(marks / count)),
+      image: "",
+      options: [],
+      pairs: ""
+    });
+  }
+
+  showQuestions();
+  status.textContent =
+    count + " sample questions added for " + className +
+    " " + subject + ". This is a demo, not real AI-generated content.";
+}
+
+function clearAll(){
+  if(!confirm("Clear the complete paper and all questions?")) return;
+
+  questions = [];
+  logoData = "";
+  editingImageData = "";
+
+  document.getElementById("schoolName").value = "";
+  document.getElementById("examName").value = "";
+  document.getElementById("className").value = "";
+  document.getElementById("subject").value = "";
+  document.getElementById("duration").value = "";
+  document.getElementById("maxMarks").value = "";
+  document.getElementById("examDate").value = "";
+  document.getElementById("logo").value = "";
+
+  document.getElementById("paper").style.display = "none";
+
+  clearEditor();
+  showQuestions();
+  updateMode();
+}
+
+document.getElementById("logo").addEventListener("change",function(){
+  const file = this.files[0];
+
+  if(!file){
+    logoData = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(){
+    logoData = reader.result;
+  };
+
+  reader.onerror = function(){
+    alert("Logo could not be loaded.");
+  };
+
+  reader.readAsDataURL(file);
+});
+
+updateMode();
+updateOptions();
+showQuestions();
+</script>
+
+</body>
+</html>
