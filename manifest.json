@@ -1,0 +1,10 @@
+{
+  "name": "PAPER PRO",
+  "short_name": "PAPER PRO",
+  "description": "Professional Question Paper Maker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#111827"
+}
